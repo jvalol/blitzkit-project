@@ -455,8 +455,11 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
     -pix_fmt yuv420p -movflags +faststart -an "$LOGS/$name.mp4" -y </dev/null &
   encoding=$!
 
+  # and the still comes out of this same run, per spec 0118: a film reads
+  # every frame back already, so the poster is one it is holding anyway.
   # shellcheck disable=SC2086
   "$binary" $tour --play "$log" --film-to "$frames" --film-for "$seconds" \
+    --picture-to "$OUT/$name.png" --picture-for "${poster:-1}" \
     >/dev/null 2>&1 </dev/null || true
 
   if ! wait "$encoding"; then
@@ -483,11 +486,13 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
     [ -n "${APART_SAID:-}" ] && say "   it is a different clip: $APART_SAID"
   fi
 
-  # and a still out of the moment this one is about, which is the poster the
-  # clip shows before it loads and the picture a readme can use.
+  # The still is the poster the clip shows before it loads and the picture a
+  # readme can use, and it is taken out of the film above rather than drawn
+  # by a run of its own. Spec 0118.
   #
-  # Drawn again rather than pulled out of the clip, so it is the frame the
-  # engine made rather than that frame through x264 and back out of yuv420.
+  # **Still the frame the engine made, not that frame through x264 and back
+  # out of yuv420.** The engine keeps it from its own read back, before the
+  # encoder has seen it, which is what the second run was for.
   #
   # It went the other way for a day. `--picture-to` ran the frames and drew
   # only the last, so a game that puts up what the last frame cost had never
@@ -497,9 +502,17 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
   # pays for is reading each frame back rather than drawing it: xanadu's
   # 46 seconds went from 11.37 to 11.61.
   #
-  # Drawn is now the better of the two for a second reason. menger and load
-  # do not film the same twice, so a frame cut out of their clips moves with
-  # them; a picture of either is byte for byte the same every run.
+  # **What a second run cost was more than half this script.** Measured on
+  # 2026-11-30: the whole run took 540 seconds and load alone took 299 of
+  # them, 143 to film and 156 to draw twelve seconds of 13824 separate
+  # meshes a second time for one frame the film already had.
+  #
+  # A second run was also kept here because menger and load did not film
+  # the same twice, so a frame cut out of their clips moved with them. That
+  # stopped being true: on 2026-11-30 every one of the sixteen came back
+  # 0 differing frames, worst 0.00000, those two included. And a poster out
+  # of the film is a frame of the clip it fronts, which a poster from a
+  # second run never was.
   #
   # Written down per example rather than taken at some fraction of the length.
   # Six tenths of the way through chain is a floor covered in bricks with the
@@ -524,11 +537,6 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
   # here is a second into one particular route, so any leg added before a
   # still moves that still. Nothing checks it. What has caught it each time
   # is looking at the file the run wrote.
-  # shellcheck disable=SC2086
-  # shellcheck disable=SC2086
-  "$binary" $tour --play "$log" --picture-to "$OUT/$name.png" \
-    --picture-for "${poster:-1}" >/dev/null 2>&1
-
   # written down as it is filmed, so ./check-fresh can say how far behind this
   # clip is without anybody having to remember. xanadu has a repo of its
   # own on top of the engine and the rest do not, which is the whole of why
