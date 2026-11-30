@@ -91,6 +91,7 @@ fi
 mkdir -p "$OUT"
 
 made=0
+missed=0
 total=0
 
 for name in "${wanted[@]}"; do
@@ -108,11 +109,24 @@ for name in "${wanted[@]}"; do
   # nothing plays.
   rm -f "$OUT/$name.js" "$OUT/${name}_bg.wasm"
 
+  # **One that will not build is one missed, not the end of the run.** This
+  # is under `set -e`, so a game whose crate stopped compiling for a browser
+  # used to take the other seventeen with it and leave the directory holding
+  # whatever had been written before it. What the others built is still
+  # built, which is the line ./refresh-all already prints.
   if [ "$kind" = example ]; then
-    (cd "$repo" && cargo build --release --target wasm32-unknown-unknown --example "$built_as" --quiet)
+    if ! (cd "$repo" && cargo build --release --target wasm32-unknown-unknown --example "$built_as" --quiet); then
+      say "   it does not build for a browser, so it is not remade"
+      missed=$((missed + 1))
+      continue
+    fi
     from=examples
   else
-    (cd "$repo" && cargo build --release --target wasm32-unknown-unknown --quiet)
+    if ! (cd "$repo" && cargo build --release --target wasm32-unknown-unknown --quiet); then
+      say "   it does not build for a browser, so it is not remade"
+      missed=$((missed + 1))
+      continue
+    fi
     from=.
   fi
 
@@ -120,8 +134,12 @@ for name in "${wanted[@]}"; do
     python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
   # --out-name, because wasm-bindgen names what it writes after the file it
   # was handed and the crate is no longer called what the site asks to play.
-  wasm-bindgen --target web --no-typescript --out-dir "$OUT" --out-name "$name" \
-    "$built/wasm32-unknown-unknown/release/$from/$built_as.wasm"
+  if ! wasm-bindgen --target web --no-typescript --out-dir "$OUT" --out-name "$name" \
+    "$built/wasm32-unknown-unknown/release/$from/$built_as.wasm"; then
+    say "   wasm-bindgen would not take it, so it is not remade"
+    missed=$((missed + 1))
+    continue
+  fi
 
   # written down as it is made, so ./check-fresh can say how far behind this
   # build is without anybody having to remember. Two commits: the engine, and
@@ -154,7 +172,19 @@ done
 say ""
 # what this run built, and then what is sitting in there altogether, which
 # are different numbers whenever a run names anything
-say "$made built, $(( total / 1024 / 1024 )) MB of it."
+if [ "$missed" -gt 0 ]; then
+  say "$made built, $missed missed, $(( total / 1024 / 1024 )) MB of it."
+else
+  say "$made built, $(( total / 1024 / 1024 )) MB of it."
+fi
 say "$OUT holds $(du -sm "$OUT" | cut -f1) MB now."
 say "wasm-opt would take more off and is not used here, because another tool"
 say "to install is another way for this to fail on a machine that has not got it."
+
+# **Said in the exit status as well as in the summary.** ./refresh-all wraps
+# this in `if ! ./build-web`, which could never fire while every ending here
+# was a success: a run that missed half the games reported the same as one
+# that built them all.
+if [ "$missed" -gt 0 ]; then
+  exit 1
+fi

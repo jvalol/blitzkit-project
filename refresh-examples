@@ -457,10 +457,28 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
 
   # and the still comes out of this same run, per spec 0118: a film reads
   # every frame back already, so the poster is one it is holding anyway.
+  # Written straight at its committed path and not staged through $LOGS like
+  # the clip is. **Because `picture::save` leaves a file alone that already
+  # holds this picture to a picture test's tolerance, per spec 0083**, and it
+  # can only do that when it is handed the file to compare against. Staged
+  # through $LOGS it has nothing to compare, so it writes every time and the
+  # move puts a near-identical still over the committed one: eight of the
+  # fifteen came back changed on every run while this was staged, each by a
+  # few pixels nobody can see.
+  #
+  # **The run's own result, which this used to throw away.** It was `|| true`
+  # because `set -e` would otherwise let one dead game take the whole script
+  # and the fifteen good examples with it. Keeping the status says the same
+  # thing without that: a dead run is a miss.
+  #
+  # What the old line cost, on 2026-11-30: a film of `load` was killed part
+  # way through, ffmpeg finalised what it had, and the clip was moved into
+  # media/ and stamped as though it were whole. Nothing said anything.
+  ran=0
   # shellcheck disable=SC2086
   "$binary" $tour --play "$log" --film-to "$frames" --film-for "$seconds" \
     --picture-to "$OUT/$name.png" --picture-for "${poster:-1}" \
-    >/dev/null 2>&1 </dev/null || true
+    >/dev/null 2>&1 </dev/null || ran=$?
 
   if ! wait "$encoding"; then
     say "   nothing came out of it"
@@ -469,6 +487,13 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
     continue
   fi
   rm -f "$frames"
+
+  if [ "$ran" -ne 0 ]; then
+    say "   the run died with $ran, so its clip is not kept"
+    rm -f "$LOGS/$name.mp4"
+    missed=$((missed + 1))
+    continue
+  fi
 
   # Cleared because `same_clip` sets it and the test below can skip it: an
   # example with no committed clip yet takes the else branch with the
@@ -591,3 +616,12 @@ if [ "$kept" -gt 0 ]; then
   say "$kept of them came back the clip they already were and were left alone."
 fi
 say "Watch them before committing: a staged clip can stage the wrong thing."
+
+# **Said in the exit status as well as in the summary.** ./refresh-all wraps
+# this in `if ! ./refresh-examples`, which could never fire while every
+# ending here was a success: the run that killed load's film on 2026-11-30
+# printed "15 made, 1 missed" and exited 0, so the only thing that knew was
+# whoever read it.
+if [ "$missed" -gt 0 ]; then
+  exit 1
+fi

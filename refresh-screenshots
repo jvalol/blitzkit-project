@@ -177,19 +177,35 @@ fi
 # So the builds happen here, in the order they are wanted, and the loop below
 # only takes pictures. A second build of something already built is a cargo
 # call that prints nothing and costs nothing, which is the price of this.
+#
+# **And one that will not build is remembered, not shrugged at.** This was
+# `|| true`, which falls back to exactly the stale binary the paragraph above
+# is about: a repo whose code stopped compiling would be photographed from
+# whatever was last left in target/, and the run would say it had regenerated
+# the picture. The loop below refuses to photograph one of these.
+broken=""
 for repo in "${wanted[@]}"; do
   runnable "$repo" || continue
-  (cd "$repo" && cargo build --release --quiet) || true
+  (cd "$repo" && cargo build --release --quiet) || broken="$broken $repo"
 done
 
 shot=0
 same=0
+missed=0
 for repo in "${wanted[@]}"; do
   name=$(basename "$repo")
   if ! grep -rqF -- '--screenshot' "$repo/src" 2>/dev/null; then
     say "== $name does not take --screenshot, skipped"
     continue
   fi
+
+  case " $broken " in
+    *" $repo "*)
+      say "== $name does not build, so any picture would be of the last one that did"
+      missed=$((missed + 1))
+      continue
+      ;;
+  esac
 
   # named on the command line, so it is said out loud rather than filtered
   if ! runnable "$repo"; then
@@ -256,16 +272,32 @@ for repo in "${wanted[@]}"; do
     # it runs the staging, draws one frame and exits, so there is nothing
     # to wait for and nothing to kill. The size is the engine's
     # PICTURE_SIZE, said there rather than here.
+    # **The run's own result, which this used to throw away.** `|| true` was
+    # here so one dead game would not take the whole run with it under
+    # `set -e`, and it threw away the only thing that could tell a dead run
+    # from a good one. That is worse here than anywhere: the picture is
+    # written straight over the committed file, so a run that dies without
+    # writing leaves the old file behind, the hash below matches `was`, and
+    # the shot is reported as "already the picture it draws" and counted a
+    # success. A fault that reads as agreement is the kind nobody checks.
+    drew=0
     if [ -n "$want" ]; then
       "./target/release/$name" "--screenshot=$want" --picture-to "$repo/$file" \
-        >/dev/null 2>&1 || true
+        >/dev/null 2>&1 || drew=$?
     else
       "./target/release/$name" --screenshot --picture-to "$repo/$file" \
-        >/dev/null 2>&1 || true
+        >/dev/null 2>&1 || drew=$?
+    fi
+
+    if [ "$drew" -ne 0 ]; then
+      say "   $name died with $drew taking ${want:-the staged shot}"
+      missed=$((missed + 1))
+      continue
     fi
 
     if [ ! -f "$repo/$file" ]; then
       say "   $name drew nothing for ${want:-the staged shot}"
+      missed=$((missed + 1))
       continue
     fi
 
@@ -339,4 +371,14 @@ if [ "$same" -gt 0 ]; then
 fi
 if [ "$shot" -gt 0 ]; then
   say "$shot regenerated. Look at them before committing: a staged shot can stage the wrong thing."
+fi
+if [ "$missed" -gt 0 ]; then
+  say "$missed missed."
+fi
+
+# **Said in the exit status as well as in the summary.** ./refresh-all wraps
+# this in `if ! ./refresh-screenshots`, which could never fire while every
+# ending here was a success.
+if [ "$missed" -gt 0 ]; then
+  exit 1
 fi
