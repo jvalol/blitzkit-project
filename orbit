@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Rides a ring round the world, as a satellite does. Spec 0138.
+#
+# **Beside ./stand and not inside xanadu**, for the reason that one carries:
+# the root is where every command of Jake's lives, and one that only works
+# from a subdirectory is one nobody runs.
+#
+# The ring is the moon's own distance when nothing says otherwise, that being
+# the one place in this world already known to be worth standing: clear of
+# the air, inside the far plane, and near enough that the planet fills a good
+# part of the view rather than being a marble. A number says how far out
+# instead, and anything past the moon's 760 has the moon in frame.
+#
+# You look where you like while it carries you. The pitch starts fifty-five
+# degrees under your own horizontal, which puts the planet's far limb a
+# little over the middle of the frame, and off the ground you may tilt to
+# eighty-nine.
+#
+# **The day is shortened unless you say otherwise.** A lap is a quarter of a
+# day and the moon's phase takes a month, which at `garden::DAY`'s twenty
+# seconds is ten minutes of watching for one cycle. At forty it is twenty
+# minutes of day and a phase you can see change while you are up there.
+# Anything after the distance goes to the game as it is, so `--day 20` puts
+# it back.
+#
+# Usage:
+#   ./orbit
+#   ./orbit 1500
+#   ./orbit 1500 --day 20 --at 0.25
+#   ./orbit --flat          # which rides nothing: a ring wants a middle
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+high=""
+
+if [ $# -ge 1 ] && [[ $1 =~ ^[0-9]+\.?[0-9]*$ ]]; then
+  high=$1
+  shift
+fi
+
+# said here rather than left to the game, so that `./orbit --day 20` means
+# the game's own day and not this file's idea of one
+said=(--day 40)
+
+for one in "$@"; do
+  [ "$one" = "--day" ] && said=()
+done
+
+(cd xanadu && cargo build --release --quiet) || exit 1
+
+# **A single quote inside a default is a quote bash is still looking for.**
+# `${high:-the moon's own ring}` inside double quotes ends the file on an
+# unmatched one, and the error it gives names the last line rather than this
+# one.
+if [ -n "$high" ]; then
+  echo "orbit: $high out"
+  exec ./target/release/xanadu --orbit "$high" "${said[@]}" "$@"
+fi
+
+echo "orbit: the ring the moon rides"
+exec ./target/release/xanadu --orbit "${said[@]}" "$@"

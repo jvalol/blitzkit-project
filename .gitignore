@@ -57,6 +57,10 @@
 
 # And the frames worth coming back to, by name.
 !/poses
+
+# Rides a ring round the world instead of standing in it. Spec 0138, and
+# here for the same reason ./stand is.
+!/orbit
 !/.cargo
 
 # The skills that say how to work on these repos, which tie the project
