@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Starts the arcade standing where somebody already was.
+#
+# **At the project root and not in xanadu's own scripts, where it began.**
+# Jake, the first morning it existed, from the root: `scripts/stand: no such
+# file or directory`. He typed what he expected, and the root is where every
+# other command of his lives: ./push, ./play, ./check-all. One of these that
+# only works from one directory is one nobody runs.
+#
+# N says where you are, on screen and in the terminal: your feet, your eye,
+# the two angles and the clock. Spec 0045 wrote those seven numbers in the
+# order --pose takes them so they could be pasted straight back, and this is
+# the thing that pastes them. The frame comes back whole, weather and hour
+# and all, which is what makes a fault somebody can see a fault somebody else
+# can find.
+#
+# **The whole log line, not the numbers out of it.** N ends its line with
+# what you were looking at, which is not a number and is the first thing
+# anybody pastes by accident. It is cut here rather than being somebody's
+# job to notice.
+#
+# **Flying, because a pose worth keeping is usually one in the air.** The
+# numbers say a height and nothing says what holds you at it, so without
+# this a pasted pose falls to the ground and is a different frame. G lands
+# you, per spec 0087.
+#
+# Usage:
+#   ./stand -11.41 89.52 40.12 91.07 8167.8 -46.3 605.9
+#   ./stand "-11.41 89.52 40.12   91.07   8167.8 -46.3   605.9  seeing None"
+#   ./stand <the seven numbers> --flat --sky storm --day 600
+#
+# Anything after the numbers goes to the game as it is, --flat included:
+# which world you get is the game's own argument now and not this script's.
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+said=""
+
+# one pasted line, or seven arguments. A line has a space or a comma in it
+# and a single number does not, which is the whole of the test.
+if [ $# -ge 1 ] && [[ $1 == *[[:space:],]* ]]; then
+  said=$1
+  shift
+else
+  while [ $# -gt 0 ] && [[ $1 =~ ^-?[0-9]+\.?[0-9]*$ ]]; do
+    said="$said $1"
+    shift
+  done
+fi
+
+said=${said%%seeing*}
+read -r -a numbers <<<"${said//,/ }"
+
+if [ ${#numbers[@]} -lt 7 ]; then
+  echo "stand: wants seven numbers and got ${#numbers[@]}." >&2
+  echo "       Press N in the arcade and paste the line it writes." >&2
+  echo "       x y z, the eye, yaw and pitch in degrees, then the clock." >&2
+  exit 1
+fi
+
+pose=$(
+  IFS=,
+  echo "${numbers[*]:0:7}"
+)
+
+(cd xanadu && cargo build --release --quiet) || exit 1
+
+echo "stand: $pose"
+exec ./target/release/xanadu --fly --pose "$pose" "$@"

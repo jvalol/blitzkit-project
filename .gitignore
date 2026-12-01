@@ -45,6 +45,11 @@
 !/release
 !/push
 !/play
+
+# Puts the arcade back in a frame somebody was standing in, off the seven
+# numbers N writes. Here rather than in xanadu because the root is where
+# every other command is run from. Spec 0045.
+!/stand
 !/.cargo
 
 # The skills that say how to work on these repos, which tie the project
