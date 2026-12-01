@@ -1,0 +1,17 @@
+# The Rust every repo under this folder builds, tests and lints with.
+#
+# Unpinned, each machine ran whatever it had: a new machine on Homebrew's 1.96
+# failed the engine's clippy, and on rustup's 1.100.1 it failed xanadu's and
+# poolhall's, while the machine all of it was written on passed on 1.98.1. A
+# clippy release can make the same code pass or fail, and a different rustc
+# builds different wasm bytes, so two machines could not agree on whether the
+# site was stale either.
+#
+# rustup reads this from every repo below it, since none of them has its own.
+# Moving it is a commit, made on purpose, with the lints it brings fixed in the
+# same push. ./check-msrv asks for its own toolchain by name, so this does not
+# change what the declared msrv is checked against.
+[toolchain]
+channel = "1.98.1"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32-unknown-unknown"]

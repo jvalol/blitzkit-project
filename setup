@@ -139,12 +139,46 @@ done
 
 echo "== rust"
 
-# Not installed here. ./play asks before installing it, and that is the one
-# place that should be done from.
-if command -v cargo >/dev/null 2>&1 || [ -f "$HOME/.cargo/env" ]; then
-  echo "  here"
+# rustup itself is not installed here. ./play asks before installing it, and
+# that is the one place that should be done from. What rustup then installs
+# is this script's job: the toolchain rust-toolchain.toml pins, and the one
+# the engine's rust-version names, which ./check-msrv fails without.
+# shellcheck disable=SC1091
+command -v rustup >/dev/null 2>&1 || { [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"; }
+
+if ! command -v rustup >/dev/null 2>&1; then
+  echo "  no rustup yet. ./play installs it after asking, or see https://rustup.rs"
+  failed="$failed rust"
 else
-  echo "  no cargo yet. ./play installs it after asking, or see https://rustup.rs"
+  # With no argument it installs what rust-toolchain.toml asks for, from here.
+  if rustup toolchain install >/dev/null 2>&1; then
+    # rustup's own rustc, not the PATH's, which may be one that ignores the pin
+    echo "  $("$(rustup which rustc)" --version), as rust-toolchain.toml pins"
+  else
+    echo "  could not install the toolchain rust-toolchain.toml pins"
+    failed="$failed toolchain"
+  fi
+
+  msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' blitzkit/Cargo.toml 2>/dev/null)
+  if [ -n "$msrv" ]; then
+    if rustup toolchain install "$msrv" --profile minimal >/dev/null 2>&1; then
+      echo "  $msrv too, for ./check-msrv"
+    else
+      echo "  could not install $msrv, which ./check-msrv needs"
+      failed="$failed msrv"
+    fi
+  fi
+
+  # A cargo from anywhere else ahead of rustup's ignores rust-toolchain.toml.
+  # Homebrew's comes in as a dependency of other formulae, and brew shellenv
+  # puts it first, so it is worth saying rather than finding in a lint.
+  ours="$(dirname "$(command -v rustup)")/cargo"
+  theirs=$(command -v cargo)
+  if [ "$theirs" != "$ours" ]; then
+    echo "  cargo on your PATH is $theirs, which ignores the pin."
+    echo "  Put $(dirname "$ours") ahead of it in your shell profile."
+    failed="$failed path"
+  fi
 fi
 
 if [ -n "$failed" ]; then
