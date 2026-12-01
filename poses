@@ -1,0 +1,13 @@
+# Frames worth standing in again, for ./stand.
+#
+# N in the arcade writes seven numbers: your feet, your eye, the two angles
+# and the clock. A name here is one of those lines kept, so that a frame
+# somebody found a fault in can be reached by a word rather than by seven
+# numbers off a screenshot.
+#
+#   ./stand far
+#   ./stand far --flat --sky storm
+#
+# One per line: a name, the seven numbers, then whatever it is for.
+
+far   817.24 1026.08 -298.05   1027.63   8167.8 -46.3   826.9   a thousand metres up, the whole globe in frame

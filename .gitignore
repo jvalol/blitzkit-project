@@ -50,6 +50,9 @@
 # numbers N writes. Here rather than in xanadu because the root is where
 # every other command is run from. Spec 0045.
 !/stand
+
+# And the frames worth coming back to, by name.
+!/poses
 !/.cargo
 
 # The skills that say how to work on these repos, which tie the project

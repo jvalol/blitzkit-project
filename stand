@@ -25,6 +25,7 @@
 # you, per spec 0087.
 #
 # Usage:
+#   ./stand far
 #   ./stand -11.41 89.52 40.12 91.07 8167.8 -46.3 605.9
 #   ./stand "-11.41 89.52 40.12   91.07   8167.8 -46.3   605.9  seeing None"
 #   ./stand <the seven numbers> --flat --sky storm --day 600
@@ -36,6 +37,22 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 
 said=""
+
+# **A name out of ./poses, if it is one.** A frame worth coming back to is
+# worth a word: the seven numbers are what N writes and what this takes,
+# and the file is where the ones that found something are kept.
+if [ $# -ge 1 ] && [[ $1 =~ ^[a-z][a-z0-9-]*$ ]]; then
+  kept=$(awk -v want="$1" '$1 == want { $1 = ""; print; exit }' poses)
+
+  if [ -z "$kept" ]; then
+    echo "stand: ./poses has no $1. It has:" >&2
+    awk '!/^#/ && NF { print "       " $1 }' poses >&2
+    exit 1
+  fi
+
+  said=$kept
+  shift
+fi
 
 # one pasted line, or seven arguments. A line has a space or a comma in it
 # and a single number does not, which is the whole of the test.
@@ -54,7 +71,7 @@ read -r -a numbers <<<"${said//,/ }"
 
 if [ ${#numbers[@]} -lt 7 ]; then
   echo "stand: wants seven numbers and got ${#numbers[@]}." >&2
-  echo "       Press N in the arcade and paste the line it writes." >&2
+  echo "       A name out of ./poses, or press N and paste the line." >&2
   echo "       x y z, the eye, yaw and pitch in degrees, then the clock." >&2
   exit 1
 fi
