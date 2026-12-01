@@ -53,10 +53,14 @@ done
 # `${high:-the moon's own ring}` inside double quotes ends the file on an
 # unmatched one, and the error it gives names the last line rather than this
 # one.
+# **An empty array is an unbound variable here.** macOS ships bash 3.2, where
+# `"${said[@]}"` with nothing in it is what `set -u` refuses rather than
+# nothing at all, so saying `--day` yourself emptied the array and then
+# failed on it. The `+` form expands to nothing when there is nothing.
 if [ -n "$high" ]; then
   echo "orbit: $high out"
-  exec ./target/release/xanadu --orbit "$high" "${said[@]}" "$@"
+  exec ./target/release/xanadu --orbit "$high" ${said[@]+"${said[@]}"} "$@"
 fi
 
 echo "orbit: the ring the moon rides"
-exec ./target/release/xanadu --orbit "${said[@]}" "$@"
+exec ./target/release/xanadu --orbit ${said[@]+"${said[@]}"} "$@"
