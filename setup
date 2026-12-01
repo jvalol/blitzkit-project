@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Puts every repo this project is made of beside this one, for working on them.
+#
+# ./play does this for somebody who wants to walk into the arcade: shallow
+# clones over https, then a build. That is the wrong checkout to work in. It
+# cannot push, half the scripts here diff against history it does not have,
+# and a shallow clone is single-branch, so a branch made on another machine is
+# not there to switch to. This is the same list, cloned whole over ssh.
+#
+# **Safe to run again, and on top of ./play.** A repo already here is left
+# where it is, but a shallow one gets its history back, every branch, and an
+# ssh remote. Nothing is reset, nothing is checked out over your work.
+#
+# **The list comes from the readme**, the way ./play reads it, plus the repos
+# that live here before the readme writes about them (see `unlisted`). Those
+# are the only names this file holds, and a game that gets its bullet in the
+# readme should come out of that list.
+#
+# Usage: ./setup [--https]
+#   --https  clone over https, for a machine with no ssh key on GitHub yet
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+owner=jvalol
+
+# In games/ and on GitHub, but not in the readme yet, so ./play does not know
+# about them. aleph's manifest is Cargo.toml.not-yet, which keeps it out of
+# ./list-repos and the builds; it still wants to be on every machine.
+unlisted="aleph"
+
+url() {
+  if [ "${https:-}" = 1 ]; then
+    echo "https://github.com/$owner/$1.git"
+  else
+    echo "git@github.com:$owner/$1.git"
+  fi
+}
+
+case "${1:-}" in
+  --https) https=1 ;;
+  "") ;;
+  *)
+    echo "usage: $0 [--https]" >&2
+    exit 2
+    ;;
+esac
+
+# ~/.ssh/config may draw the host key as ascii art on every connection, which
+# is sixteen pictures of the same key in this script's output.
+export GIT_SSH_COMMAND="ssh -o VisualHostKey=no"
+
+echo "== can we reach GitHub"
+
+if [ "${https:-}" != 1 ]; then
+  # ssh -T always exits 1 on GitHub, even when it works, so read what it says.
+  # Captured rather than piped: under pipefail that 1 fails the pipeline even
+  # when grep finds the line.
+  said=$(ssh -o VisualHostKey=no -T -o BatchMode=yes -o ConnectTimeout=10 git@github.com 2>&1)
+  if ! grep -q "successfully authenticated" <<<"$said"; then
+    echo "  ssh to github.com did not authenticate. Either add this machine's key:"
+    echo "    https://github.com/settings/keys"
+    echo "  or clone read-only and fix the remotes later:"
+    echo "    ./setup --https"
+    exit 1
+  fi
+  echo "  ssh works"
+else
+  echo "  over https, so these will not push until the remotes are changed"
+fi
+
+# The engine and the arcade sit at the top. Everything else is a game.
+where() {
+  case "$1" in
+    blitzkit | xanadu) echo "$1" ;;
+    *) echo "games/$1" ;;
+  esac
+}
+
+names=$(
+  {
+    grep -oE "https://github\.com/$owner/[A-Za-z0-9_.-]+" README.md |
+      sed 's|.*/||; s|\.git$||'
+    for n in $unlisted; do echo "$n"; done
+  } | grep -vx 'blitzkit-project' | sort -u
+)
+
+echo "== the repos"
+
+mkdir -p games
+failed=""
+
+for name in $names; do
+  at=$(where "$name")
+
+  if [ -d "$at/.git" ]; then
+    # Here already, maybe from ./play. Make it a checkout you can work in
+    # without touching the working tree.
+    msg="already here"
+
+    if [ "$(git -C "$at" rev-parse --is-shallow-repository)" = true ]; then
+      # ./play's clone fetches one branch. Widen that first, or the unshallow
+      # brings back one branch's history and nothing else.
+      git -C "$at" remote set-branches origin '*'
+      if git -C "$at" fetch --quiet --unshallow origin; then
+        msg="$msg, history fetched"
+      else
+        echo "  $at: could not fetch the rest of its history"
+        failed="$failed $name"
+        continue
+      fi
+    fi
+
+    want=$(url "$name")
+    have=$(git -C "$at" remote get-url origin 2>/dev/null)
+    if [ "$have" != "$want" ] && [ "${https:-}" != 1 ]; then
+      git -C "$at" remote set-url origin "$want"
+      msg="$msg, remote now ssh"
+    fi
+
+    echo "  $at $msg"
+    continue
+  fi
+
+  if [ -e "$at" ]; then
+    # A folder that is not a repo is somebody's work. Cloning would refuse
+    # anyway, but say so here rather than in git's words.
+    echo "  $at is here and is not a git repo. Left alone."
+    failed="$failed $name"
+    continue
+  fi
+
+  echo "  cloning $name into $at"
+  if ! git clone --quiet "$(url "$name")" "$at"; then
+    echo "  $at: clone failed"
+    failed="$failed $name"
+  fi
+done
+
+echo "== rust"
+
+# Not installed here. ./play asks before installing it, and that is the one
+# place that should be done from.
+if command -v cargo >/dev/null 2>&1 || [ -f "$HOME/.cargo/env" ]; then
+  echo "  here"
+else
+  echo "  no cargo yet. ./play installs it after asking, or see https://rustup.rs"
+fi
+
+if [ -n "$failed" ]; then
+  echo "== did not finish:$failed"
+  exit 1
+fi
+
+echo "== done. ./check-all builds and tests the lot."

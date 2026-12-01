@@ -46,6 +46,10 @@
 !/push
 !/play
 
+# The developer's ./play: every repo cloned whole over ssh, and a shallow
+# one from ./play given its history back.
+!/setup
+
 # Puts the arcade back in a frame somebody was standing in, off the seven
 # numbers N writes. Here rather than in xanadu because the root is where
 # every other command is run from. Spec 0045.
