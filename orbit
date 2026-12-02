@@ -59,8 +59,8 @@ done
 # failed on it. The `+` form expands to nothing when there is nothing.
 if [ -n "$high" ]; then
   echo "orbit: $high out"
-  exec ./target/release/xanadu --orbit "$high" ${said[@]+"${said[@]}"} "$@"
+  exec ./target/release/xanadu --orbit "$high" --record "${XANADU_CLIP:-/tmp/xanadu.play}" ${said[@]+"${said[@]}"} "$@"
 fi
 
 echo "orbit: the ring the moon rides"
-exec ./target/release/xanadu --orbit ${said[@]+"${said[@]}"} "$@"
+exec ./target/release/xanadu --orbit --record "${XANADU_CLIP:-/tmp/xanadu.play}" ${said[@]+"${said[@]}"} "$@"

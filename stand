@@ -83,5 +83,9 @@ pose=$(
 
 (cd xanadu && cargo build --release --quiet) || exit 1
 
+# **And a recording, always.** Spec 0155: a clip is a slice of one, and a
+# recording nobody asked for is the only kind there is when the thing worth
+# recording has already happened. Press C to mark where a clip starts and
+# again where it ends; the log says the rest.
 echo "stand: $pose"
-exec ./target/release/xanadu --fly --pose "$pose" "$@"
+exec ./target/release/xanadu --fly --pose "$pose" --record "${XANADU_CLIP:-/tmp/xanadu.play}" "$@"
