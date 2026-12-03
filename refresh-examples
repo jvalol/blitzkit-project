@@ -171,6 +171,26 @@ RATE=${RATE:-30}
 # thousand places that stopped the picture for twenty-five seconds. The clip
 # stands at the way in and looks down the planet line now, which is the view
 # that room is arranged for anyway.
+# **orbit is the same binary as xanadu and a different thing to look at.**
+# The building is a walk and the ride is a view: a planet with air on it, a
+# terminator crossing it, a moon on the same ring and a star field behind
+# the lot, none of which the clip of the arcade shows.
+#
+# 10 seconds because `RIDE_LAPS` is a quarter of a day a lap and the row
+# asks for `--day 40`, so ten seconds is exactly one lap: it ends where it
+# started, which is what a clip that loops on a page wants. The still comes
+# from 5, the far side of the ring.
+#
+# **And it presses `n`**, which takes the readout off the plate. A ride is
+# staged by flags rather than by a hand, so the line that says where you
+# are carries the whole command including the temporary log this script
+# compiled, and that is this file's plumbing rather than anything about the
+# engine. The arcade's clip has never shown it.
+#
+# The seed and the radius are the world Jake was flying when he found the
+# flashing sky, which is xanadu's spec 0156. Kept because he picked it by
+# eye and because a clip of this wants a planet with weather on it rather
+# than whichever one the default seed gives.
 CLIPS=$(cat <<'LIST'
 rolling	2.5	9	6.5	hold:right:1.4 hold:up:1.2 hold:left:1.4 hold:down:1.2 o
 stacking	4	13	7	shove:0.66:0.58:1.9 2.6 shove:0.26:0.43:1.9 2.6 k
@@ -188,6 +208,7 @@ chain	1.5	8	7.4	1 tap:right:20:0.035 3
 knot	1	8	4	hold:right:1.6 m 1.2 m 1.0 down 1.2 up
 load	3	15	12	1.5 m 1.5 up 1.5 up 1.5 up 2
 xanadu	2.5	60	31.5	film:clip --done
+orbit	0	10	5	args:--orbit --seed 123124 --radius 213451 --day 40 -- n
 LIST
 )
 
@@ -377,6 +398,25 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
       case "$route" in *" "*) tour="$tour ${route#* }" ;; esac
       keys=""
       ;;
+    args:*)
+      # A run staged by its own flags rather than by a route. The orbit ride
+      # carries the camera itself, so what the column mostly holds is where
+      # it rides and how fast the day goes.
+      #
+      # `--` divides the flags from the keys, the way a shell does it, since
+      # both are space separated words and nothing else tells them apart.
+      rest=${keys#args:}
+      case "$rest" in
+        *" -- "*)
+          tour=${rest%% -- *}
+          keys=${rest#* -- }
+          ;;
+        *)
+          tour=$rest
+          keys=""
+          ;;
+      esac
+      ;;
   esac
 
   # The example to run, which is not always what the file is called: teapot
@@ -388,7 +428,7 @@ while IFS=$'\t' read -r name settle seconds poster keys; do
   # and where it lives. xanadu is a binary in its own repo rather than an
   # example in the engine's, and it is on the site like the examples are, so
   # it is filmed like them.
-  if [ "$runs" = xanadu ]; then
+  if [ "$runs" = xanadu ] || [ "$runs" = orbit ]; then
     binary=$CAPRICCIO
   else
     binary="$TARGET/examples/$runs"
