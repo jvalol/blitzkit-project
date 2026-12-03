@@ -41,6 +41,15 @@
 # and xanadu's 46 seconds did, so it is not length and not scene size. See
 # spec 0084.
 #
+# **orbit is a third, measured 2026-12-03.** Two runs with nothing changed
+# between them, same binary and same row, came back 302 frames of 302
+# differing, worst 0.03132. So a frame count off this script says nothing
+# about any change made to the orbit, which is worth knowing before reading
+# one as evidence: four renders while chasing one change differed by 0.13121,
+# 0.19113, 0.09210 and 0.03132, and only the last of those was a measurement
+# of anything, being the pair with nothing between them. What the orbit draws
+# has to be looked at instead.
+#
 # **xanadu stopped matching, and it was its clock.** Three runs on 2026-11-24
 # differed every time, 49 frames of 1,802, worst 0.01249. The cellar's mantel
 # clock draws its hands at the real time of day, so two films started minutes
@@ -208,7 +217,7 @@ chain	1.5	8	7.4	1 tap:right:20:0.035 3
 knot	1	8	4	hold:right:1.6 m 1.2 m 1.0 down 1.2 up
 load	3	15	12	1.5 m 1.5 up 1.5 up 1.5 up 2
 xanadu	2.5	60	31.5	film:clip --done
-orbit	0	10	5	args:--orbit --seed 123124 --radius 213451 --day 40 -- n
+orbit	0	10	5	args:--orbit --seed 123124 --radius 213451 --day 40
 LIST
 )
 
