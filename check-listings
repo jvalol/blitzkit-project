@@ -235,8 +235,7 @@ done
 # stale, and a button for an example that was never built is a page that
 # fetches a 404 and tells the reader it would not start.
 echo "== the examples built for a browser"
-played=$(grep -ho 'play name="[A-Za-z0-9._-]*"' "$engine"/site/content/docs/*.md 2>/dev/null |
-  sed 's|play name="||; s|"||' | sort -u)
+played=$(./list-plays builds)
 
 while read -r name; do
   [ -n "$name" ] || continue

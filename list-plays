@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# What the site offers to play, which is what ./build-web builds for a browser.
+#
+# This exists for ./list-repos' reason: the grep was written out in build-web
+# and again in check-listings, so the two could come apart, and they had to
+# change together the day a figure first played a build that is not its own
+# name. The orbit is that figure. It is xanadu with `--orbit` said to it, per
+# the engine's spec 0131, so the page's name for it is `orbit` and the file it
+# loads is xanadu's.
+#
+# Usage: ./list-plays [builds|names]
+#   (none)   the builds, which is what blitzkit/web holds a .js for
+#   names    the names in the address, which is what ?play= takes
+#
+# The landing page is read as well as the docs. The grep this replaces
+# read docs/ alone, and the landing page has played the tunnel and the
+# cubes since spec 0053: both are on the examples page too, so the two
+# lists agreed by luck rather than by rule.
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+want=${1:-builds}
+pages=(blitzkit/site/content/docs/*.md blitzkit/site/content/*.md)
+
+# One line per figure. A shortcode's arguments can run over several lines, but
+# `name` and `build` are written together on the first of them, which this
+# relies on rather than parsing Hugo.
+read_them() {
+  awk -v want="$want" '
+    /{{< *play / {
+      name = $0; sub(/.*play +name="/, "", name); sub(/".*/, "", name)
+      build = ""
+      if ($0 ~ /build="/) { build = $0; sub(/.*build="/, "", build); sub(/".*/, "", build) }
+      print (want == "names" || build == "") ? name : build
+    }
+  ' "$@" | sort -u
+}
+
+case "$want" in
+  builds | names) read_them "${pages[@]}" ;;
+  *)
+    echo "usage: $0 [builds|names]" >&2
+    exit 2
+    ;;
+esac

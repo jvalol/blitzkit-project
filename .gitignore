@@ -15,6 +15,11 @@
 !/LICENSE-MIT
 !/LICENSE-APACHE
 !/list-repos
+
+# What the site offers to play, which ./build-web and ./check-listings
+# had each worked out for themselves. Beside ./list-repos because it is
+# the same rule: one place answers, and nothing keeps a second list.
+!/list-plays
 !/check-all
 !/check-copy
 !/check-listings

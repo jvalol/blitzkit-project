@@ -64,8 +64,7 @@ wanted=("$@")
 if [ ${#wanted[@]} -eq 0 ]; then
   while read -r name; do
     [ -n "$name" ] && wanted+=("$name")
-  done < <(grep -ho 'play name="[A-Za-z0-9._-]*"' blitzkit/site/content/docs/*.md |
-    sed 's|play name="||; s|"||' | sort -u)
+  done < <(./list-plays builds)
 fi
 
 if ! rustup target list --installed | grep -qx wasm32-unknown-unknown; then
