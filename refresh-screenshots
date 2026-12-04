@@ -215,6 +215,30 @@ for repo in "${wanted[@]}"; do
 
   say "== $name"
 
+  # **And on the flat world, where a repo has one.** The arcade's `--flat`
+  # became the road not taken on 2026-11-30, when `world::round` went to
+  # `!asked_for("--flat")`, and nothing here was told. Every room picture in
+  # the repo was drawn flat and none had been retaken, so the first run after
+  # that quietly reshot all twelve on a ball 318 metres in radius, where the
+  # horizon from `main::EYE` is 31.5 metres. Three came back
+  # wrong: the bridge behind a rise with half its arc gone, the pond upside
+  # down, Valhalla's hall at the bottom of an empty sky. Each pose was framed
+  # for a world with a far distance in it.
+  #
+  # So the pictures stay flat until the poses are restaged, which waits on
+  # what radius the arcade should have. Asked of the repo like everything
+  # else here: a game whose source never mentions `--flat` is not given it,
+  # and would reject the argument if it were.
+  #
+  # A plain word rather than an array, because this runs under bash 3.2,
+  # where `set -u` and an empty `"${a[@]}"` is an unbound variable. The
+  # unquoted expansion below is the same one `./refresh-examples` makes of
+  # `$tour`, and for the same reason.
+  flat=""
+  if grep -rqF -- '--flat' "$repo/src" 2>/dev/null; then
+    flat="--flat"
+  fi
+
   # What this one can photograph, asked of the game rather than assumed. A
   # repo that answers --screenshots names a shot and the file it belongs in,
   # one pair a line, and a repo that does not gets the one shot everybody has.
@@ -281,12 +305,13 @@ for repo in "${wanted[@]}"; do
     # the shot is reported as "already the picture it draws" and counted a
     # success. A fault that reads as agreement is the kind nobody checks.
     drew=0
+    # shellcheck disable=SC2086
     if [ -n "$want" ]; then
       "./target/release/$name" "--screenshot=$want" --picture-to "$repo/$file" \
-        >/dev/null 2>&1 || drew=$?
+        $flat >/dev/null 2>&1 || drew=$?
     else
       "./target/release/$name" --screenshot --picture-to "$repo/$file" \
-        >/dev/null 2>&1 || drew=$?
+        $flat >/dev/null 2>&1 || drew=$?
     fi
 
     if [ "$drew" -ne 0 ]; then
