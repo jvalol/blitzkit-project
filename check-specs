@@ -187,8 +187,28 @@ for repo in "${repos[@]}"; do
   else
     for spec in "$repo"/specs/[0-9]*.md; do
       number=$(basename "$spec" | cut -d- -f1)
-      if ! grep -q "\[$number\]" "$repo/specs/README.md"; then
+
+      # **A row, and not every mention of the number.** A row carries the
+      # link in its first cell, and a spec's number is written in the prose
+      # of other rows too: 0037 and 0062 each point at the spec that
+      # superseded them. Unanchored, those read as rows of their own, so the
+      # count below would have called xanadu's index wrong twice over, and
+      # the `row` the draft check reads was two lines whenever one spec was
+      # mentioned by another.
+      rows=$(grep -c "^| *\[$number\](" "$repo/specs/README.md")
+
+      if [ "$rows" -eq 0 ]; then
         echo "  $repo/specs/README.md does not list $number"
+        missing=$((missing + 1))
+        continue
+      fi
+
+      # **And listed once.** Everything here asked whether a number is in
+      # the index and nothing asked how often, so a spec with two rows read
+      # as green: `3c6bda5` wrote xanadu's 0178 row twice in the one commit
+      # and it sat in duplicate for a day until somebody read the file.
+      if [ "$rows" -gt 1 ]; then
+        echo "  $repo/specs/README.md lists $number $rows times"
         missing=$((missing + 1))
         continue
       fi
@@ -204,7 +224,7 @@ for repo in "${repos[@]}"; do
       # these on purpose, "reverted the same day, because it took the sun's
       # shadows with it", and a row is free to say what it likes about one
       # of those.
-      row=$(grep "\[$number\]" "$repo/specs/README.md")
+      row=$(grep "^| *\[$number\](" "$repo/specs/README.md")
       status=$(sed -n 's/^\*\*Status:\*\* //p' "$spec" | head -1)
 
       case "$status" in
@@ -489,7 +509,7 @@ games/tessera 15
 done
 
 if [ "$missing" -eq 0 ]; then
-  echo "every implemented spec names tests that exist, every spec is indexed,"
+  echo "every implemented spec names tests that exist, every spec is indexed once,"
   echo "and no number is cited that nobody wrote"
 else
   echo "$missing spec problem(s)"
