@@ -215,24 +215,12 @@ for repo in "${wanted[@]}"; do
 
   say "== $name"
 
-  # **On whatever world the game runs by default.** This passed `--flat` to
-  # any repo whose source mentioned it, which was the arcade and nothing
-  # else, and the reason was that the first run after `world::round` went to
-  # `!asked_for("--flat")` on 2026-11-30 reshot all twelve on a ball 318
-  # metres in radius: the bridge behind a rise with half its arc gone, the
-  # pond upside down, Valhalla's hall at the bottom of an empty sky. Each
-  # pose had been framed for a world with a far distance in it.
-  #
-  # That reason said in its own words that it waited on what radius the
-  # arcade should have, and it is settled: the lap went to 20,000 metres on
-  # 2026-12-04, a radius of 3183, and spec 0177 restaged every pose and gave
-  # the ball its own folder of references on 2026-12-05. All fourteen shots
-  # were taken on the ball and looked at before this line came out. None of
-  # the three is there: the bridge is whole, the pond is what its flat twin
-  # is, and Valhalla is the hall's inside, that last being spec 0177's
-  # placing fix rather than the radius.
-  #
-  # So nothing is passed, and what a game publishes is what a game opens on.
+  # **On whatever world the game runs by default**, nothing passed. The
+  # arcade was photographed on a flat world for a while, because the poses
+  # had all been framed for a far distance a 318 metre ball does not have.
+  # Spec 0177 restaged every pose for the 3183 metre one on 2026-12-05 and
+  # all fourteen shots were looked at before that stopped; spec 0195 took
+  # the flat world away altogether.
 
   # What this one can photograph, asked of the game rather than assumed. A
   # repo that answers --screenshots names a shot and the file it belongs in,

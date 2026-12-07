@@ -27,7 +27,6 @@
 #   ./orbit
 #   ./orbit 1500
 #   ./orbit 1500 --day 20 --at 0.25
-#   ./orbit --flat          # which rides nothing: a ring wants a middle
 
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1

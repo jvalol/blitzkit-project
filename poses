@@ -6,7 +6,7 @@
 # numbers off a screenshot.
 #
 #   ./stand far
-#   ./stand far --flat --sky storm
+#   ./stand far --sky storm
 #
 # One per line: a name, the seven numbers, then whatever it is for.
 

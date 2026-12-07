@@ -28,10 +28,9 @@
 #   ./stand far
 #   ./stand -11.41 89.52 40.12 91.07 8167.8 -46.3 605.9
 #   ./stand "-11.41 89.52 40.12   91.07   8167.8 -46.3   605.9  seeing None"
-#   ./stand <the seven numbers> --flat --sky storm --day 600
+#   ./stand <the seven numbers> --sky storm --day 600
 #
-# Anything after the numbers goes to the game as it is, --flat included:
-# which world you get is the game's own argument now and not this script's.
+# Anything after the numbers goes to the game as it is.
 
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
