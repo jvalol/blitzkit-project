@@ -206,16 +206,12 @@ RATE=${RATE:-30}
 # eye and because a clip of this wants a planet with weather on it rather
 # than whichever one the default seed gives.
 #
-# **And the arcade's own clip asks for `--flat`, where the ride does not.**
-# `world::round` went to `!asked_for("--flat")` on 2026-11-30 and nothing
-# that takes a picture was told, so the next run of this filmed a building
-# standing on a ball 318 metres in radius, where the horizon from
-# `main::EYE` is 31.5 metres. Every route in the table below was
-# walked on the flat world and framed for a far distance that is no longer
-# there. The clip stays flat until the poses are restaged, which waits on
-# what radius the arcade should have; `./refresh-screenshots` holds the
-# room pictures the same way and for the same reason. The ride is the
-# opposite case and keeps its ball: a planet is the whole subject.
+# **And the arcade's own clip is on the ball**, since xanadu's spec 0195
+# took the flat world away. It was filmed with `--flat` from 2026-11-30,
+# because the routes had been walked on the plane and framed for a far
+# distance a 318 metre ball does not have. The lap went to 20,000 metres on
+# 2026-12-04 and spec 0177 restaged the room poses for it; the clip came
+# over with the flag.
 CLIPS=$(cat <<'LIST'
 rolling	2.5	9	6.5	hold:right:1.4 hold:up:1.2 hold:left:1.4 hold:down:1.2 o
 stacking	4	13	7	shove:0.66:0.58:1.9 2.6 shove:0.26:0.43:1.9 2.6 k
@@ -232,7 +228,7 @@ ripple	1	9	5.5	1 space 1.6 space 1.6 space 1.6 space
 chain	1.5	8	7.4	1 tap:right:20:0.035 3
 knot	1	8	4	hold:right:1.6 m 1.2 m 1.0 down 1.2 up
 load	3	15	12	1.5 m 1.5 up 1.5 up 1.5 up 2
-xanadu	2.5	60	31.5	film:clip --done --flat
+xanadu	2.5	60	37	film:clip --done
 orbit	0	10	9	args:--orbit --seed 123124 --radius 213451 --day 40
 LIST
 )
