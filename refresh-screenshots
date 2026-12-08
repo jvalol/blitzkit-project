@@ -36,6 +36,20 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# The grids this lays out, named here because four other places need them and
+# because ./release has to know, before it starts, which derived things it is
+# about to remake and so must not refuse on. It asks with --grids.
+#
+# A list in ./release instead would be the two-lists fault: it would go on
+# naming games and rooms after a third grid arrived, and the release would
+# refuse on the one thing its own first step was about to fix.
+GRIDS=(games rooms)
+
+if [ "${1:-}" = --grids ]; then
+  printf '%s\n' "${GRIDS[@]}"
+  exit 0
+fi
+
 
 # How long to wait for a game to answer a question before taking the silence
 # as the answer.
@@ -336,7 +350,7 @@ done < <(./list-repos games)
 
 if [ ${#shots[@]} -eq 0 ]; then
   say "   no screenshots to lay out"
-elif ! ./contact-sheet blitzkit/media/games.png "${shots[@]}"; then
+elif ! ./contact-sheet "blitzkit/media/${GRIDS[0]}.png" "${shots[@]}"; then
   say "   the grid could not be laid out"
 else
   # **The one thing in the engine's media made out of other repos**, so it is
@@ -352,7 +366,7 @@ else
   # stamped with a hash of fourteen. ./list-repos, asked the same way
   # check-fresh asks it, so the two cannot disagree about whether this is
   # stale.
-  ./stamp blitzkit/media/MADE --bakes "$(./list-repos shots | tr '\n' ' ')" games.png
+  ./stamp blitzkit/media/MADE --bakes "$(./list-repos shots | tr '\n' ' ')" "${GRIDS[0]}.png"
 fi
 
 # **And the rooms, which are one game's and not one per game.** Spec 0135:
@@ -363,13 +377,13 @@ fi
 say "== the rooms"
 if [ ${#rooms[@]} -eq 0 ]; then
   say "   no rooms to lay out"
-elif ! ./contact-sheet blitzkit/media/rooms.png "${rooms[@]}"; then
+elif ! ./contact-sheet "blitzkit/media/${GRIDS[1]}.png" "${rooms[@]}"; then
   say "   the grid could not be laid out"
 else
   # The same `--bakes` argument the games' grid needs, and for the same
   # reason: every tile of this is made in another repo, so a room that
   # takes a new picture has to make this stale.
-  ./stamp blitzkit/media/MADE --bakes "${rooms[*]}" rooms.png
+  ./stamp blitzkit/media/MADE --bakes "${rooms[*]}" "${GRIDS[1]}.png"
 fi
 
 say ""

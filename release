@@ -53,6 +53,31 @@ if [ ${#dirty[@]} -ne 0 ]; then
 fi
 echo "all clean and level"
 
+say "what is already behind"
+# **Here rather than inside the gate**, where this check already lives and
+# where it is twenty-five minutes in, behind the whole screenshot pass.
+# 0.18.0 stopped there, on stale clips, after 24m42s.
+#
+# And it could not have got past it. The step three below the gate refilms
+# only the clips a game repo is the source of, so the engine's own clips are
+# never remade here at all, and the browser builds are remade four steps
+# below it. Neither is reachable from a gate that has already refused. So a
+# release following engine work stopped on something it had no step for.
+#
+# Run before the bump, so a refusal leaves the tree as it found it.
+#
+# The grids are spared because the step below remakes them before the gate
+# reads them, and ./refresh-screenshots is asked which those are rather than
+# told: a list here would go on saying games and rooms after a third grid
+# arrived, and refuse on the one thing this was about to fix.
+if ! ./check-fresh --strict --except "$(./refresh-screenshots --grids | paste -sd, -)"; then
+  echo >&2
+  echo "Nothing below fixes these: this script refilms only the clips that come" >&2
+  echo "from a game repo, and only after its gate. Run what is named above," >&2
+  echo "commit what it writes, push, and start again." >&2
+  exit 1
+fi
+
 say "$have to $want"
 sed -i '' "s/^version = \"$have\"\$/version = \"$want\"/" blitzkit/Cargo.toml
 if [ "$minor_now" != "$minor_want" ]; then
