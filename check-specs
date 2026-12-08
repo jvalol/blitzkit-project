@@ -276,7 +276,8 @@ for repo in "${repos[@]}"; do
   # say because every citation that was left still resolved.
   #
   # **A ratchet and not a rule.** 330 of the project's tests are named by no
-  # spec, 189 of them in xanadu, so a check that demanded one would be
+  # spec, 189 of them in xanadu when this was written, so a check that
+  # demanded one would be
   # answered by somebody writing 330 lines of prose nobody wants to read.
   # What is held instead is today's number per repo: four of them are at
   # nought already and stay there, and the rest may only ever come down. A
@@ -291,7 +292,7 @@ for repo in "${repos[@]}"; do
   # poolhall and slider are, and three more are within two of it.
   most_uncited="
 blitzkit 23
-xanadu 189
+xanadu 186
 games/cascada 10
 games/lantern 16
 games/marble 11
