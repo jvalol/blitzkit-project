@@ -22,13 +22,16 @@
 # **Flying, because a pose worth keeping is usually one in the air.** The
 # numbers say a height and nothing says what holds you at it, so without
 # this a pasted pose falls to the ground and is a different frame. G lands
-# you, per spec 0087.
+# you, per spec 0087, and `--afoot` starts you walking, per spec 0197. Flight
+# is the walk with gravity, the body's radius and the floor taken out, so a
+# pose at ground level is still not the walk until one of those two says so.
 #
 # Usage:
 #   ./stand far
 #   ./stand -11.41 89.52 40.12 91.07 8167.8 -46.3 605.9
 #   ./stand "-11.41 89.52 40.12   91.07   8167.8 -46.3   605.9  seeing None"
 #   ./stand <the seven numbers> --sky storm --day 600
+#   ./stand <the seven numbers> --afoot
 #
 # Anything after the numbers goes to the game as it is.
 
