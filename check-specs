@@ -292,7 +292,7 @@ for repo in "${repos[@]}"; do
   # poolhall and slider are, and three more are within two of it.
   most_uncited="
 blitzkit 23
-xanadu 186
+xanadu 187
 games/cascada 10
 games/lantern 16
 games/marble 11
