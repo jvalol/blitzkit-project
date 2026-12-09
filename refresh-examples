@@ -126,7 +126,17 @@ RATE=${RATE:-30}
 # account of where all of those are, and this file is the last place that
 # should hold one.
 #
-# 60 seconds for a route that is 113 metres of walking and 19 of standing.
+# 80 seconds for a route that is 164 metres of walking and 21 of standing.
+#
+# **It was 60 for 113 and 19.** xanadu's spec 0201 made the baths thirty
+# three by eighty four and the clip walks the length of the pool, which is
+# fifty of that on its own. `the_clip_s_tour_gets_all_the_way_round` holds
+# the two in step and says so.
+#
+# **The poster is still 37 and is now in the wrong place.** It was picked off
+# a contact sheet of a clip that was two thirds this long, so whatever it
+# used to show, it does not show it now. Re-picking it is Jake's, off a
+# contact sheet, the way the two before it were picked.
 #
 # **And the still comes from 31.5 seconds in, which is the hall.** It was
 # 25.5, which lands in the dark room behind the wall: the picture on the
@@ -228,7 +238,7 @@ ripple	1	9	5.5	1 space 1.6 space 1.6 space 1.6 space
 chain	1.5	8	7.4	1 tap:right:20:0.035 3
 knot	1	8	4	hold:right:1.6 m 1.2 m 1.0 down 1.2 up
 load	3	15	12	1.5 m 1.5 up 1.5 up 1.5 up 2
-xanadu	2.5	60	37	film:clip --done
+xanadu	2.5	80	37	film:clip --done
 orbit	0	10	9	args:--orbit --seed 123124 --radius 213451 --day 40
 LIST
 )
