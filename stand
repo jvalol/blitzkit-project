@@ -43,13 +43,27 @@ said=""
 # **A name out of ./poses, if it is one.** A frame worth coming back to is
 # worth a word: the seven numbers are what N writes and what this takes,
 # and the file is where the ones that found something are kept.
+#
+# **And a landmark if it is not one.** Jake, 2026-12-08: a command so I can
+# start in any notable landmark, like the pool. The two are different kinds
+# of word and both are a place by name, so they are one command: a pose here
+# is a frame somebody kept, seven numbers and a sky and an hour, and a
+# landmark is a place the building works out for itself. The game owns that
+# list, per xanadu's spec 0202, and this hands the word straight to it
+# rather than keeping a copy that would go stale the next time a room moves.
+#
+# The pose wins where a word is both, since a frame says more than a place.
 if [ $# -ge 1 ] && [[ $1 =~ ^[a-z][a-z0-9-]*$ ]]; then
   kept=$(awk -v want="$1" '$1 == want { $1 = ""; print; exit }' poses)
 
   if [ -z "$kept" ]; then
-    echo "stand: ./poses has no $1. It has:" >&2
-    awk '!/^#/ && NF { print "       " $1 }' poses >&2
-    exit 1
+    (cd xanadu && cargo build --release --quiet) || exit 1
+
+    # and no line of its own here: the game says where it went, or says
+    # what it would have taken. Said before that, "stand: pol" prints and
+    # then the refusal prints under it.
+    exec ./target/release/xanadu --go "$1" \
+      --record "${XANADU_CLIP:-/tmp/xanadu.play}" "${@:2}"
   fi
 
   said=$kept
