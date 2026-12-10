@@ -36,9 +36,23 @@
 # **And the citation that points the other way.** A spec number written into a
 # comment is a thing somebody will go and look up, and nothing checked that
 # there was anything to find: the arcade cited a spec 0059 in twelve places
-# for days and the gate stayed green. What is checked is the gap in the
-# numbering rather than the comment, because a number read out of a comment
-# cannot say which repo it means and every game cites the engine bare.
+# for days and the gate stayed green. The gap in the numbering is checked, and
+# so is the citation, bare against this repo's numbers and the engine's
+# because that is all a bare number can mean.
+#
+# **And the named form, which was the hole.** `<owner>'s spec NNNN` exists so
+# a cross-repo number can be checked at all, and it was the one form nothing
+# looked at: `blitzkit's spec 0999` passed on 2026-12-09 with blitzkit's specs
+# stopping at 0145, and so did a real one in xanadu's spec 0237. It is read
+# now. A possessive only counts as an owner if a repo answers to the name, so
+# English keeps its own: blitzkit's spec 0049 says "that game's spec 0014" and
+# means whichever game it was talking about. One that answers to nobody falls
+# through to the bare rule, which catches a misspelt owner anyway.
+#
+# **And the specs are read, not only the src.** This walked `$repo/src` alone,
+# which left out every citation in a spec, in an index row and in a README:
+# most of the citations in the project, and the whole of where one spec points
+# at another. Five of blitzkit's named xanadu's numbers bare.
 
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
@@ -90,6 +104,43 @@ done
 if [ -z "$named_a_repo" ]; then
   while read -r repo; do repos+=("$repo"); done < <(./list-repos)
 fi
+
+# Every repo on disk, whether or not this run reads it. A citation names a
+# repo that has to be looked up even when `check-specs xanadu` has narrowed
+# the run to one, or naming a repo would turn every citation it makes into
+# an unknown owner.
+everyone=()
+while read -r one; do everyone+=("$one"); done < <(./list-repos)
+
+# The specs a named owner has, or nothing if nobody answers to the name.
+#
+# **Because the escape hatch was never checked.** A bare number cannot say
+# which repo it means, which is why the loop below takes its own or the
+# engine's and nothing else, and why a citation that means another repo
+# says so outright. That form was then skipped entirely: `blitzkit's spec
+# 0999` passed this gate on 2026-12-09 with blitzkit's specs stopping at
+# 0145, and so did a real one in xanadu's spec 0237 naming a blitzkit 0214
+# that does not exist. The form that exists to make a citation checkable
+# was the one form nothing checked.
+owner_specs() {
+  local want one
+  want=$(tr '[:upper:]' '[:lower:]' <<<"$1")
+
+  # "the engine" is blitzkit by another name, and the one owner written as
+  # two words.
+  # Two owners are written as names rather than as their folder: the
+  # engine is blitzkit, and the arcade is what xanadu was called when most
+  # of these citations were written.
+  [ "$want" = "engine" ] && want=blitzkit
+  [ "$want" = "arcade" ] && want=xanadu
+
+  for one in "${everyone[@]}"; do
+    if [ "$(basename "$one")" = "$want" ]; then
+      basename -a "$one"/specs/[0-9]*.md 2>/dev/null | cut -c1-4 | sort -u
+      return
+    fi
+  done
+}
 missing=0
 
 for repo in "${repos[@]}"; do
@@ -425,22 +476,55 @@ games/tessera 15
     done
   fi
 
-  # And a number written into the code is a number somebody has to be able to
-  # look up. Its own or the engine's, because that is what a game cites; a
-  # citation that names another repo outright says so and is left alone.
+  # And a number written into the code or into a spec is a number somebody
+  # has to be able to look up. Bare, it is its own or the engine's, because
+  # that is what a game cites and a bare number cannot say more than that.
+  # Named, it is whatever repo it names, and that is now read rather than
+  # waved through: see `owner_specs`.
+  #
+  # **The specs are read as well as the src.** This walked `$repo/src` and
+  # nothing else, so every citation in a spec, in a spec's index row and in
+  # a README was outside it, which is most of the citations in the project
+  # and the whole of where one spec points at another. Found 2026-12-09 by
+  # a false `blitzkit's spec 0214` sitting in a new xanadu spec through a
+  # green gate.
   theirs=$(basename -a blitzkit/specs/[0-9]*.md 2>/dev/null | cut -c1-4 | sort -u)
 
   while read -r said; do
     [ -n "$said" ] || continue
 
     number=${said##* }
-    case "$said" in *"'s spec"*) [ "${said%%\'*}" = "the engine" ] || continue ;; esac
+
+    # A citation that names its owner, which is the form that exists so a
+    # cross-repo number can be checked at all.
+    # **A possessive is only an owner if a repo answers to it.** English
+    # has its own: blitzkit's spec 0049 says "that game's spec 0014" and
+    # means whichever game it was talking about. An owner nobody answers
+    # to falls through to the bare rule rather than failing here, which
+    # still catches a misspelt one, since a number that is neither this
+    # repo's nor the engine's is nobody's either way.
+    case "$said" in
+      *"'s spec"*)
+        owner=${said%%\'*}
+        hers=$(owner_specs "$owner")
+
+        if [ -n "$hers" ]; then
+          grep -qx "$number" <<<"$hers" && continue
+
+          echo "  $repo cites ${owner}'s spec $number, which $owner never wrote"
+          missing=$((missing + 1))
+          continue
+        fi
+        ;;
+    esac
+
     grep -qx "$number" <<<"$numbers" && continue
     grep -qx "$number" <<<"$theirs" && continue
 
     echo "  $repo cites a spec $number that is nobody's"
     missing=$((missing + 1))
-  done < <(grep -rhoE "([a-z]+'s )?[Ss]pec[a-z]* 0[0-9]{3}" "$repo/src" 2>/dev/null | sort -u)
+  done < <(grep -rhoE "([A-Za-z]+'s )?[Ss]pec[a-z]* 0[0-9]{3}" \
+    "$repo/src" "$repo/specs" "$repo/README.md" 2>/dev/null | sort -u)
 
   # And the other way about: a draft every one of whose tests exists is a spec
   # that got built and never had its one word changed.
