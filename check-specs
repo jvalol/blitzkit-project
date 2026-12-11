@@ -342,7 +342,7 @@ for repo in "${repos[@]}"; do
   # missing from here is at nought and has to stay there: cairn, carom,
   # poolhall and slider are, and three more are within two of it.
   most_uncited="
-blitzkit 26
+blitzkit 25
 xanadu 181
 games/cascada 10
 games/lantern 16
@@ -569,6 +569,35 @@ games/tessera 15
     else
       echo "  $spec is empty"
     fi
+    missing=$((missing + 1))
+  done
+
+  # **And a second word for the same claim is a second list.** Every loop
+  # here reads the Status line, and the implemented loop matches one word
+  # exactly, so a spec that said "done" instead sat outside the whole check
+  # with nothing to show for it. 29 of them did: 25 in xanadu and 4 in
+  # blitzkit, holding 68 test citations between them, four of which had
+  # already gone dead. `no_puff_is_a_ball` became `no_puff_is_a_disc` and
+  # two specs still named the old one; `the_crust_is_lit_and_does_not_light_
+  # itself` was softened to `barely` by spec 0235; and 0214's whole
+  # mechanism was replaced. None of it showed, because the word was "done".
+  #
+  # The rule is about a Status of one word only. Prose is still free, which
+  # is what the comment below this is about: "reverted the same day, because
+  # it took the sun's shadows with it" is a Status and always will be. What
+  # is not free is inventing a synonym for a word this file already knows.
+  for spec in "$repo"/specs/*.md; do
+    case "$(basename "$spec")" in README.md | TEMPLATE.md) continue ;; esac
+
+    said=$(sed -n 's/^\*\*Status:\*\* //p' "$spec" | head -1)
+
+    case "$said" in
+    *" "* | "") continue ;;
+    implemented | draft) continue ;;
+    esac
+
+    echo "  $spec says \"$said\", which is a word this file does not read;"
+    echo "    say implemented or draft, or say it in a sentence"
     missing=$((missing + 1))
   done
 
