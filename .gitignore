@@ -63,6 +63,11 @@
 # And the frames worth coming back to, by name.
 !/poses
 
+# Walks the whole trail and climbs Bifrost with nobody at the keys, so
+# the five stations can be watched end to end. Xanadu's spec 0049, and
+# here for the same reason ./stand is.
+!/walk-the-trail
+
 # Rides a ring round the world instead of standing in it. Spec 0138, and
 # here for the same reason ./stand is.
 !/orbit

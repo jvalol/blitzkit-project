@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# The whole trail walked by the building itself, ending on Heimdall's
+# landing at the top of Bifröst.
+#
+# Jake, 2026-12-16: a script that walks the whole trail and lands on
+# heimdall so the flow is automated and i can see it working without
+# having to do it myself. Five stations, in the order spec 0036 asks
+# them, then out through the garden and up the deck: the bookcase, the
+# pool, the cube, the space behind the hall's end wall, and the sun. The
+# cube is muddled and brought home a move at a time, because the key that
+# solves it does not count, per `kociemba::brought_home`.
+#
+# Nothing is filled in: it starts on a fresh trail with no bridge in the
+# field and the deck winds out under it as the stations answer. About
+# three minutes, of which seven seconds is the ride up.
+#
+# **`--film` is the door because the tour runner is already behind it**,
+# per spec 0049: a route is given to a window that is running, and this
+# route is one. The same walk with the window taken off is
+# `the_trail_walks_itself_to_heimdall`, which is what says it still
+# arrives.
+#
+# **In daylight, which `--film` does not give you.** The hour under that
+# flag is `tour::FILM_AT`, which is the clip's hour and is late enough that
+# the moon is up for the moon shot: the first run of this walked the whole
+# building in the dark and the pool was a green band in a black room. The
+# hour is set at the end of the line because the first of a name wins, per
+# `Said::one`, so anything you pass beats it.
+#
+# Usage:
+#   ./walk-the-trail
+#   ./walk-the-trail --sky storm
+#   ./walk-the-trail --at 0.8
+#
+# Anything you add goes to the game as it is.
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+(cd xanadu && cargo build --release --quiet) || exit 1
+
+exec ./target/release/xanadu --film trail "$@" --at 0.45
