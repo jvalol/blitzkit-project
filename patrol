@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Walks the whole trail with nobody at the keys, reads every frame it
+# draws, and hands back the few worth looking at.
+#
+# Jake, 2026-12-16: *this new script could be an opportunity for you to
+# identify glitches and fix them faster than i can, things like stippling
+# in unexpected corners.* ./walk-the-trail already drives the camera
+# through every room in the building. This is the same walk with no
+# window, piped into xanadu's `patrol` bin, which ranks the frames by two
+# measures and keeps the worst ten of each as pictures.
+#
+# **A ranking and not a gate.** Both measures are heuristics, so nothing
+# here passes or fails and nothing here is in ./check-all. What it saves
+# is the walking: ten pictures and ten poses instead of three minutes at
+# the keyboard, and each pose pastes straight into ./stand.
+#
+# **Through a fifo, because the film is forty-six gigabytes.** The engine
+# writes raw frames as fast as they are drawn and patrol reads them at the
+# same rate, so nothing but the shortlist lands on the disc. Spec 0118
+# built the engine's end of that for the clip.
+#
+# Usage:
+#   ./patrol
+#   ./patrol 60          # only the first minute of the walk
+#   ./patrol 180 --sky storm
+#
+# Anything after the seconds goes to the game as it is.
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+# the whole walk is 166 seconds, by `the_trail_walks_itself_to_heimdall`.
+# A little over it, so the last stand on the landing is in the film.
+SECONDS_OF=${1:-175}
+if [[ $SECONDS_OF =~ ^[0-9]+$ ]]; then
+  shift
+else
+  SECONDS_OF=175
+fi
+
+# one a second. The body walks at 4.2 a second, so this is a picture every
+# four metres, and a fault that fills a frame is in several of them.
+EVERY=${EVERY:-60}
+INTO=${INTO:-/tmp/xanadu-patrol}
+
+(cd xanadu && cargo build --release --quiet) || exit 1
+
+rm -rf "$INTO"
+mkdir -p "$INTO"
+
+film=$INTO/film
+mkfifo "$film" || exit 1
+
+read -r wide tall <<<"$(./target/release/xanadu --film-size)"
+
+# `--film` is the route and `--film-to` is where the pixels go, which are
+# two different options that read like one.
+#
+# `--forget` so the walk starts with nothing answered, and `--where` for
+# the readout patrol pairs each frame with. Neither writes anything down:
+# a run given a route is a diagnostic, per xanadu's `a_diagnostic`.
+./target/release/xanadu --film trail --forget --at 0.45 \
+  --film-to "$film" --film-for "$SECONDS_OF" --where "$@" \
+  >"$INTO/said" 2>"$INTO/poses" &
+game=$!
+
+./target/release/patrol \
+  --size "${wide}x${tall}" --every "$EVERY" \
+  --poses "$INTO/poses" --keep "$INTO" <"$film"
+read_them=$?
+
+wait $game
+rm -f "$film"
+
+echo
+echo "the pictures are in $INTO"
+
+exit $read_them

@@ -63,6 +63,10 @@
 # And the frames worth coming back to, by name.
 !/poses
 
+# The same walk with no window, read frame by frame for the faults this
+# building keeps making. Xanadu's spec 0049.
+!/patrol
+
 # Walks the whole trail and climbs Bifrost with nobody at the keys, so
 # the five stations can be watched end to end. Xanadu's spec 0049, and
 # here for the same reason ./stand is.

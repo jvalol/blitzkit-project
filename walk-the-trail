@@ -10,9 +10,11 @@
 # cube is muddled and brought home a move at a time, because the key that
 # solves it does not count, per `kociemba::brought_home`.
 #
-# Nothing is filled in: it starts on a fresh trail with no bridge in the
-# field and the deck winds out under it as the stations answer. About
-# three minutes, of which seven seconds is the ride up.
+# Nothing is filled in and nothing is kept: `--forget` opens with no
+# station answered and no bridge in the field, and a run given a route
+# writes nothing back, per `a_diagnostic`. So this leaves the trail you
+# have actually walked exactly as it was. About three minutes, of which
+# seven seconds is the ride up.
 #
 # **`--film` is the door because the tour runner is already behind it**,
 # per spec 0049: a route is given to a window that is running, and this
@@ -39,4 +41,4 @@ cd "$(dirname "$0")" || exit 1
 
 (cd xanadu && cargo build --release --quiet) || exit 1
 
-exec ./target/release/xanadu --film trail "$@" --at 0.45
+exec ./target/release/xanadu --film trail --forget "$@" --at 0.45
