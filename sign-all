@@ -15,16 +15,50 @@
 # share a checkout: blitzkit/shapes lives inside blitzkit, and without this
 # the same two site pages come up twice.
 #
-# **And it commits each signature.** A signature lands in that repo's
-# .copy-signed, which is a change in the working tree, and ./push refuses to
-# start while any repo has one. So signing and then pushing stopped on the
-# thing the signing had just written: on 2026-12-17 that happened twice in
-# one evening, once per repo, with a hand-written commit in between each
-# time. Committed by path, so nothing else anybody has staged goes with it.
+# **And it commits each signature, with the copy it is of.** A signature
+# lands in that repo's .copy-signed, which is a change in the working tree,
+# and ./push refuses to start while any repo has one. So signing and then
+# pushing stopped on the thing the signing had just written: on 2026-12-17
+# that happened twice in one evening, once per repo, with a hand-written
+# commit in between each time. Committed by path, so nothing else anybody
+# has staged goes with it.
+#
+# The copy goes in the same commit because signing is what takes the marker
+# out of the file, and the manifest holds a hash of the bytes on disc. The
+# first build committed the manifest alone, which leaves the repo naming a
+# hash of content it does not hold and the struck file dirty: the same extra
+# stop, one layer down, found the same evening the rest of this was written.
+#
+# **A file is committed only if it still hashes to what the manifest says.**
+# That is the whole guard, and it needs no second account of what a marker
+# is or how it is struck: the signature is of the bytes that were on screen,
+# so bytes that no longer hash to it are not what was signed. A file that
+# fails this is left alone and said out loud.
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 
 sign=$HOME/.claude/voice/sign-copy
+
+# The same hash the gate uses, which is why it is shasum first and openssl
+# only where there is no shasum: check-voice and sign-copy both read that way
+# round and a manifest written by one is read by the other.
+hashed() {
+  if command -v shasum > /dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  else
+    openssl dgst -sha256 "$1" | sed 's/.*= //'
+  fi
+}
+
+# What the repo's manifest holds for one path. Two spaces between, which is
+# sha256sum's own format and what the manifest is written in.
+manifest_says() {
+  awk -v want="$2" '{
+    path = substr($0, index($0, "  ") + 2)
+    if (path == want) print $1
+  }' "$1/.copy-signed"
+}
+
 seen=()
 blocked=()
 
@@ -59,11 +93,24 @@ for root in "${blocked[@]}"; do
   (cd "$root" && "$sign" --all) || left=$((left + 1))
 
   if [ -n "$(git -C "$root" status --porcelain .copy-signed)" ]; then
-    signed=$(git -C "$root" diff --no-ext-diff -- .copy-signed |
-      sed -n 's/^+[0-9a-f]\{64\}  //p' | paste -sd ' ' -)
+    goes=(.copy-signed)
+    names=()
 
-    git -C "$root" commit -q -m "Sign the copy in ${signed:-$root}" -- .copy-signed &&
-      echo "   committed: Sign the copy in ${signed:-$root}"
+    while IFS= read -r file; do
+      names+=("$file")
+
+      if [ "$(hashed "$root/$file")" = "$(manifest_says "$root" "$file")" ]; then
+        goes+=("$file")
+      else
+        echo "   left out: $file no longer hashes to its signature"
+      fi
+    done < <(git -C "$root" diff --no-ext-diff -- .copy-signed |
+      sed -n 's/^+[0-9a-f]\{64\}  //p')
+
+    said="${names[*]:-$root}"
+
+    git -C "$root" commit -q -m "Sign the copy in $said" -- "${goes[@]}" &&
+      echo "   committed: Sign the copy in $said"
   fi
 
   echo
