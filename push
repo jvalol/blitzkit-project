@@ -124,7 +124,9 @@ fi
 #
 # Every other refusal is left alone. An unsigned string or a site promising
 # a version nobody published wants a person, and there is nothing mechanical
-# to do about either.
+# to do about either. What ./sign-all adds is the walk between the repos:
+# this stops at the first one that refuses, so unsigned copy in two of them
+# is found one file at a time, which is what that script is for.
 answerable() {
   local log=$1
   local refusal="the browser builds are behind the engine"
@@ -195,12 +197,24 @@ for repo in "${pushing[@]}"; do
     cat "$log"
   fi
 
+  # read before the log goes, which is the whole reason this is a variable
+  wants_a_signature=
+  grep -q "check-voice: BLOCKED" "$log" 2> /dev/null && wants_a_signature=yes
+
   rm -f "$log"
 
   if [ "$pushed" != 0 ]; then
     echo
     echo "$repo refused. Nothing after it has been pushed, so the order holds:"
     echo "fix that one and run this again."
+
+    # and when what it wants is a signature, the one command that collects
+    # every repo's rather than this one's. See ./sign.
+    if [ -n "$wants_a_signature" ]; then
+      echo
+      echo "./sign-all reads you every repo's, not just this one's."
+    fi
+
     exit 1
   fi
 done

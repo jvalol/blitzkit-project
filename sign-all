@@ -14,8 +14,15 @@
 # Deduplicated by git root, because ./list-repos names crates and two of them
 # share a checkout: blitzkit/shapes lives inside blitzkit, and without this
 # the same two site pages come up twice.
+#
+# **And it commits each signature.** A signature lands in that repo's
+# .copy-signed, which is a change in the working tree, and ./push refuses to
+# start while any repo has one. So signing and then pushing stopped on the
+# thing the signing had just written: on 2026-12-17 that happened twice in
+# one evening, once per repo, with a hand-written commit in between each
+# time. Committed by path, so nothing else anybody has staged goes with it.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 sign=$HOME/.claude/voice/sign-copy
 seen=()
@@ -39,12 +46,26 @@ if [ "${#blocked[@]}" -eq 0 ]; then
 fi
 
 echo "sign-all: ${#blocked[@]} repo(s) with copy to read."
+for root in "${blocked[@]}"; do
+  echo "  $root"
+  (cd "$root" && "$HOME/.claude/voice/check-voice" 2>&1 > /dev/null |
+    sed -n 's/^  \([^ ].*\)  (.*)$/    \1/p')
+done
 echo
 
 left=0
 for root in "${blocked[@]}"; do
   echo "=== $root"
   (cd "$root" && "$sign" --all) || left=$((left + 1))
+
+  if [ -n "$(git -C "$root" status --porcelain .copy-signed)" ]; then
+    signed=$(git -C "$root" diff --no-ext-diff -- .copy-signed |
+      sed -n 's/^+[0-9a-f]\{64\}  //p' | paste -sd ' ' -)
+
+    git -C "$root" commit -q -m "Sign the copy in ${signed:-$root}" -- .copy-signed &&
+      echo "   committed: Sign the copy in ${signed:-$root}"
+  fi
+
   echo
 done
 

@@ -66,6 +66,10 @@ To build on the engine instead, `cargo add blitzkit`. Rust 1.90 or newer.
 if any of them has uncommitted changes. A change often lands in two repos at
 once, and pushing them one at a time by hand is how one gets left behind.
 
+`./sign-all` is the same idea for copy. Every string ships signed, a push
+stops at the first repo holding one that is not, and this walks all of them
+in one reading and commits each signature as it goes.
+
 Cutting a release is `./release <version>`, and [RELEASING.md](RELEASING.md)
 says why it is a script.
 
