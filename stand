@@ -70,6 +70,19 @@ if [ $# -ge 1 ] && [[ $1 =~ ^[a-z][a-z0-9-]*$ ]]; then
   shift
 fi
 
+# **Flags on their own are a run.** `./stand --orbit` names a place as
+# surely as seven numbers do: the ride picks its own camera, and a run
+# with nothing said opens at the runestone. This refused, because a pose
+# was the only way in and the refusal asked for seven numbers nobody has
+# for a ride. Jake handed it back on 2026-12-17. No `--fly` here, which
+# the pose below passes on the grounds that a kept frame is usually in the
+# air: a run with no pose is the game, and the game walks.
+if [ -z "$said" ] && { [ $# -eq 0 ] || [[ $1 == -* ]]; }; then
+  (cd xanadu && cargo build --release --quiet) || exit 1
+
+  exec ./target/release/xanadu --record "${XANADU_CLIP:-/tmp/xanadu.play}" "$@"
+fi
+
 # one pasted line, or seven arguments. A line has a space or a comma in it
 # and a single number does not, which is the whole of the test.
 if [ $# -ge 1 ] && [[ $1 == *[[:space:],]* ]]; then
