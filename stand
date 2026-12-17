@@ -38,6 +38,20 @@
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 
+# **A way to check a line without opening a window.** Every command here is
+# handed to Jake to paste, and twice now one has come back as a refusal:
+# the game's own, from an argument this put in the wrong place. XANADU_DRY=1
+# prints what would run and runs nothing, so the line can be read before it
+# is sent rather than after.
+run() {
+  if [ -n "${XANADU_DRY:-}" ]; then
+    echo "would run: $*"
+    exit 0
+  fi
+
+  exec "$@"
+}
+
 said=""
 
 # **A name out of ./poses, if it is one.** A frame worth coming back to is
@@ -62,7 +76,7 @@ if [ $# -ge 1 ] && [[ $1 =~ ^[a-z][a-z0-9-]*$ ]]; then
     # and no line of its own here: the game says where it went, or says
     # what it would have taken. Said before that, "stand: pol" prints and
     # then the refusal prints under it.
-    exec ./target/release/xanadu --go "$1" \
+    run ./target/release/xanadu --go "$1" \
       --record "${XANADU_CLIP:-/tmp/xanadu.play}" "${@:2}"
   fi
 
@@ -77,10 +91,13 @@ fi
 # for a ride. Jake handed it back on 2026-12-17. No `--fly` here, which
 # the pose below passes on the grounds that a kept frame is usually in the
 # air: a run with no pose is the game, and the game walks.
-if [ -z "$said" ] && { [ $# -eq 0 ] || [[ $1 == -* ]]; }; then
+# A flag is a minus and then a letter. `-31.74,...` is a pose and opens
+# with a minus too, which the first build of this took for a flag and
+# handed to the game whole: Jake got "is not an option this takes" twice.
+if [ -z "$said" ] && { [ $# -eq 0 ] || [[ $1 == -[!0-9.]* ]]; }; then
   (cd xanadu && cargo build --release --quiet) || exit 1
 
-  exec ./target/release/xanadu --record "${XANADU_CLIP:-/tmp/xanadu.play}" "$@"
+  run ./target/release/xanadu --record "${XANADU_CLIP:-/tmp/xanadu.play}" "$@"
 fi
 
 # one pasted line, or seven arguments. A line has a space or a comma in it
@@ -117,4 +134,4 @@ pose=$(
 # recording has already happened. Press C to mark where a clip starts and
 # again where it ends; the log says the rest.
 echo "stand: $pose"
-exec ./target/release/xanadu --fly --pose "$pose" --record "${XANADU_CLIP:-/tmp/xanadu.play}" "$@"
+run ./target/release/xanadu --fly --pose "$pose" --record "${XANADU_CLIP:-/tmp/xanadu.play}" "$@"

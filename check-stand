@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Checks that ./stand puts each kind of argument where it belongs.
+#
+# **Because the line it builds is the line Jake pastes.** Twice on
+# 2026-12-17 a command handed over came back as the game's own refusal:
+# `--orbit` was turned away because a run with no pose was not a thing
+# this took, and then the fix for that read a pose opening with a minus
+# as a flag and passed it through whole. Both were argument handling, and
+# both were found by him rather than here.
+#
+# XANADU_DRY=1 makes ./stand print the command instead of running it, so
+# this needs no window and no build.
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+bad=0
+
+says() {
+  local what=$1 want=$2
+  shift 2
+
+  local got
+  got=$(XANADU_DRY=1 ./stand "$@" 2>&1 | sed -n 's/^would run: //p')
+
+  if [ -z "$got" ]; then
+    echo "   $what: nothing ran at all, which is a refusal:"
+    XANADU_DRY=1 ./stand "$@" 2>&1 | sed 's/^/      /'
+    bad=1
+  elif [[ $got != *"$want"* ]]; then
+    echo "   $what: wanted $want"
+    echo "            got $got"
+    bad=1
+  fi
+}
+
+# the seven numbers, which open with a minus as often as not
+says "a pose" "--pose -31.74,-0.25,20.08,1.30,-87.5,-34.0,64.9" \
+  -31.74,-0.25,20.08,1.30,-87.5,-34.0,64.9
+
+# the same frame as N writes it, spaces and all, with what it was looking at
+says "a pasted line" "--pose -31.74,-0.25,20.08,1.30,-87.5,-34.0,64.9" \
+  "-31.74 -0.25 20.08   1.30   -87.5 -34.0   64.9  seeing None"
+
+# a place the game knows by name
+says "a landmark" "--go stone" stone
+
+# a frame kept in ./poses
+says "a kept pose" "--pose 817.24," far
+
+# a run with no place at all, which the ride is
+says "a flag on its own" "--orbit" --orbit
+
+# and anything after the place still goes to the game
+says "a pose and a flag" "--sky storm" \
+  -31.74,-0.25,20.08,1.30,-87.5,-34.0,64.9 --sky storm
+
+if [ "$bad" -ne 0 ]; then
+  echo "./stand builds a command the game will not take"
+  exit 1
+fi
+
+echo "./stand hands every kind of argument to the game where it belongs"

@@ -27,6 +27,7 @@
 !/check-msrv
 !/check-tunnel
 !/check-film
+!/check-stand
 !/same-picture
 
 # Finds which checkout here is holding a push up, then hands each blocked

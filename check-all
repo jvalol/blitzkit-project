@@ -141,6 +141,14 @@ if ! ./check-specs; then
   failed+=("specs cite missing tests")
 fi
 
+# The one command Jake pastes most is ./stand, and nothing in a cargo run
+# reads a shell script either: an argument put in the wrong place there is
+# found by him, in the form of the game's own refusal. Twice on 2026-12-17.
+echo "== the stand command"
+if ! ./check-stand; then
+  failed+=("./stand mishandles an argument")
+fi
+
 # The same shape one step further out: `rust-version` is a claim about a
 # toolchain nobody here is running, so nothing exercises it either. Every
 # crate said 1.87 from the wgpu 30 port until 2026-11-24, and `cargo +1.87
