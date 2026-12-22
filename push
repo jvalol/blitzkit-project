@@ -198,8 +198,22 @@ for repo in "${pushing[@]}"; do
   fi
 
   # read before the log goes, which is the whole reason this is a variable
+  #
+  # **Either gate, because the first one hides the second.** The hook runs
+  # check-copy and exits on it, so a file that is both marked and unsigned
+  # refuses with the marker named and nothing said about the signature.
+  # That is the usual shape of it rather than a corner: a marker lives in a
+  # file that holds copy, and the files that hold copy are the ones the
+  # manifest names, so striking it leaves the signature to answer for next.
+  # On 2026-12-22 xanadu refused on two markers in a signed tells.rs, this
+  # stayed quiet, and the signature refused the next push on its own.
+  #
+  # The limit is a marker in a file no manifest names, where ./sign-all has
+  # nothing to walk and says so. check-copy's own refusal names the file,
+  # the line and the three ways he strikes it, which is what stands there.
   wants_a_signature=
-  grep -q "check-voice: BLOCKED" "$log" 2> /dev/null && wants_a_signature=yes
+  grep -qE "check-voice: BLOCKED|still carries copy markers" "$log" 2> /dev/null &&
+    wants_a_signature=yes
 
   rm -f "$log"
 
