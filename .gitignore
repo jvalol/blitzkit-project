@@ -76,6 +76,7 @@
 # Rides a ring round the world instead of standing in it. Spec 0138, and
 # here for the same reason ./stand is.
 !/orbit
+!/quick
 !/.cargo
 
 # The Rust every repo here builds with, so two machines agree. See its comment.

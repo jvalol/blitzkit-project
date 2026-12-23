@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# The fast half of a repo's tests: everything but the pictures. Spec 0156.
+#
+# Nothing here draws. That is a third off xanadu's suite, 499 seconds down
+# to about 320, and it is worth knowing what it is not: the other two
+# thirds are a dozen tests that walk the building, two of which replay a
+# whole route at sixty frames a second and take a minute each. This does
+# not touch those. It is the cheap half, not a fast suite.
+#
+# **It is not the gate and must never be reported as one.** What it does not
+# run is the only thing that can see a room. Before a commit, run the repo's
+# own tests with nothing set, or ./check-all, which sets PICTURES_REQUIRED
+# and so cannot be skipped however this is exported. The line at the end is
+# there because cargo swallows the engine's own skip lines, per spec 0077.
+
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+repos=("$@")
+
+if [ ${#repos[@]} -eq 0 ]; then
+  while read -r repo; do repos+=("$repo"); done < <(./list-repos)
+fi
+
+export SKIP_PICTURES=1
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
+
+failed=()
+
+for repo in "${repos[@]}"; do
+  if [ ! -f "$repo/Cargo.toml" ]; then
+    echo "no crate at $repo" >&2
+    failed+=("$repo")
+    continue
+  fi
+
+  echo "== $repo"
+
+  if ! (cd "$repo" && cargo test --release --quiet); then
+    failed+=("$repo")
+  fi
+done
+
+echo
+echo "NOT THE GATE: no picture test drew anything. Run ./check-all before a commit."
+
+if [ ${#failed[@]} -ne 0 ]; then
+  echo "failed: ${failed[*]}" >&2
+  exit 1
+fi
