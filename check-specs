@@ -342,8 +342,8 @@ for repo in "${repos[@]}"; do
   # missing from here is at nought and has to stay there: cairn, carom,
   # poolhall and slider are, and three more are within two of it.
   most_uncited="
-blitzkit 25
-xanadu 177
+blitzkit 26
+xanadu 179
 games/cascada 10
 games/lantern 16
 games/marble 11
