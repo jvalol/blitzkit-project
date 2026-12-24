@@ -1,9 +1,9 @@
 ---
 name: blitzkit-furnish-a-room
-description: Furnish a room in the arcade, inside ~/Developer/blitzkit-project/arcade. Covers what makes a room stop looking bland, the faults that have been made in every room so far, and which of them a test can catch. Use when adding a room, filling one, or fixing one Jake has called bland, flat, or placeholder-looking.
+description: Furnish a room in xanadu, inside ~/Developer/blitzkit-project/xanadu. Covers what makes a room stop looking bland, the faults that have been made in every room so far, and which of them a test can catch. Use when adding a room, filling one, or fixing one Jake has called bland, flat, or placeholder-looking.
 ---
 
-# Furnishing a room in the arcade
+# Furnishing a room in xanadu
 
 The hall, the nook, the cellar and the baths were each built the same way, and
 each of them went wrong the same way first. This is that list. None of it is

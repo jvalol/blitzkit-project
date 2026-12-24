@@ -19,9 +19,9 @@ moment it exists. Do not add it to an array anywhere; there is no array.
 This was not always true. securitysweep was in `check-all`'s list and never made
 it into `check-specs`', so its specs went unchecked and the gate stayed green.
 
-The arcade needs no edit either. It reads `games/` from the disk the same way,
+Nothing in xanadu needs an edit either. It reads `games/` from the disk the same way,
 so a new game gets a cabinet the moment its folder exists, and
-`arcade::tests::it_knows_every_game_the_project_does` holds its list against
+`xanadu::tests::it_knows_every_game_the_project_does` holds its list against
 `./list-repos games` so the two cannot come apart.
 
 ## The repo itself

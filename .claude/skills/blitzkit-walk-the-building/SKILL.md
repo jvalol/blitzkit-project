@@ -39,13 +39,13 @@ if std::env::var("WHERE").is_ok() {
 
 `WALK` drives it round a room on its own while you watch RSS or read the log.
 `WHERE` is the one to reach for the moment Jake says he can see something: ask
-him to stand in it, read the last line of `/tmp/arcade.log`, and put the
+him to stand in it, read the last line of `/tmp/xanadu.log`, and put the
 camera exactly there. One round trip instead of six.
 
 Take the pictures with the `mac-window-screenshot` skill. Two traps:
 
-- **Kill every other instance first.** Jake's own arcade and your staged one
-  both have windows called `arcade`, and `swift winid.swift | head -1` will
+- **Kill every other instance first.** Jake's own xanadu and your staged one
+  both have windows called `xanadu`, and `swift winid.swift | head -1` will
   happily photograph his. Two wasted rounds on 2026-10-08 were this.
 - **Restore `POSED_AT`, `POSED_YAW` and `POSED_PITCH` and prove it**, with
   `git diff | grep -c POSED` returning 0 before you say you are done.
@@ -91,7 +91,7 @@ There used to be a third of these and there is not any more. A vertical face
 of a floor slab you crossed while standing on it stopped you dead, `walk`
 reported it as nothing at all, and it was found three times in one day. Spec
 0007's step-over ended that, and on 2026-10-28 it would not reproduce
-anywhere: not at any seam in the arcade with the walls taken away, not on a
+anywhere: not at any seam in xanadu with the walls taken away, not on a
 pair of slabs built to meet edge to edge, and not with the climb budget
 spent. Do not go hunting it.
 
@@ -102,13 +102,13 @@ the top left corner.
 **Memory, when the window is not being looked at.** Start the game, hide its
 window, and watch RSS for twenty seconds. A frame that does not draw still
 has to submit, or every `write_buffer` since the last submit is kept: the
-arcade grew by half a gigabyte a second that way and took the machine down
+xanadu grew by half a gigabyte a second that way and took the machine down
 four times over six days before anybody caught it, because it only happened
 while nobody was watching. Always run this with a watchdog that kills at a
 couple of gigabytes.
 
 ```bash
-pid=$(pgrep -n -f 'target/debug/arcade')
+pid=$(pgrep -n -f 'target/debug/xanadu')
 osascript -e 'tell application "System Events" to set visible of (first process whose unix id is '"$pid"') to false'
 for i in $(seq 1 12); do
   mb=$(( $(ps -o rss= -p $pid) / 1024 )); echo "${i}0s ${mb} MB"
@@ -133,7 +133,7 @@ is not drawn.
 ## Prefer a test to an eye
 
 Most of the list above is arithmetic and belongs in a test, where it holds
-for ever instead of until the next room. Each of these exists in the arcade
+for ever instead of until the next room. Each of these exists in xanadu
 and is worth copying rather than reinventing:
 
 | Fault | The test that holds it |

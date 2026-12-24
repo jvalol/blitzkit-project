@@ -45,7 +45,7 @@ one end and two dark ones under the water" rather than "the ripple example".
 
 An opening view is almost always the wrong frame here, because spec 0003 keeps a
 cabinet's screen dark until somebody is within reach of it: from the doorway the
-hall is a dark room with nothing answering. The arcade carries `--screenshot`
+hall is a dark room with nothing answering. xanadu carries `--screenshot`
 for this, which stands the camera a step back from a lit cabinet.
 
 `ripple` needed a cork already floating, a granite ball already on the bottom, a
