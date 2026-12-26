@@ -118,13 +118,19 @@ read -r -a numbers <<<"${said//,/ }"
 if [ ${#numbers[@]} -lt 7 ]; then
   echo "stand: wants seven numbers and got ${#numbers[@]}." >&2
   echo "       A name out of ./poses, or press N and paste the line." >&2
-  echo "       x y z, the eye, yaw and pitch in degrees, then the clock." >&2
+  echo "       x y z, the eye, yaw and pitch in degrees, then the clock," >&2
+  echo "       and the roll after it where the line carries one." >&2
   exit 1
 fi
 
+# **Eight and not seven, since spec 0351.** The plate prints a roll as an
+# eighth number when the picture is banked, which only a flight can be, and
+# a flight is what this stands up. Sliced at seven the roll was dropped and
+# a banked frame came back level, which is the half of a handback that makes
+# the other half worth having.
 pose=$(
   IFS=,
-  echo "${numbers[*]:0:7}"
+  echo "${numbers[*]:0:8}"
 )
 
 (cd xanadu && cargo build --release --quiet) || exit 1
